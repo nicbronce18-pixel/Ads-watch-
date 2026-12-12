@@ -1,0 +1,6 @@
+{
+  "name": "AzureMint",
+  "description": "Premium Blue & White Glassmorphism rewarded ads, coin wallet, referrals, withdrawals, and admin dashboard app.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

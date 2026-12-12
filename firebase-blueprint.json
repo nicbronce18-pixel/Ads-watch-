@@ -1,0 +1,327 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account, coin wallet, daily ad progress, referral code, and compliance status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "Editable user display name." },
+        "email": { "type": "string", "description": "User email from Google Sign-In." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "phone": { "type": "string", "description": "Optional contact phone number." },
+        "bio": { "type": "string", "description": "Optional profile note or bio." },
+        "defaultUpiId": { "type": "string", "description": "Optional saved UPI ID for quick withdrawals." },
+        "referralCode": { "type": "string", "description": "Immutable unique referral code generated on signup." },
+        "referredByCode": { "type": "string", "description": "Optional referral code redeemed once by the user." },
+        "referredByUserId": { "type": "string", "description": "Optional UID of the referring user." },
+        "coinBalance": { "type": "integer", "description": "Current available coin balance (100 coins = 1 INR)." },
+        "totalEarnedCoins": { "type": "integer", "description": "Lifetime earned coins." },
+        "totalWithdrawnCoins": { "type": "integer", "description": "Total coins committed to withdrawals." },
+        "adsWatchedToday": { "type": "integer", "description": "Eligible ads completed on dailyDateKey." },
+        "totalAdsWatched": { "type": "integer", "description": "Lifetime eligible ads completed." },
+        "dailyDateKey": { "type": "string", "description": "YYYY-MM-DD key for daily ad tracking." },
+        "referralCount": { "type": "integer", "description": "Number of verified referrals credited." },
+        "referralEarnedCoins": { "type": "integer", "description": "Total coins earned via verified referrals." },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "FLAGGED", "SUSPENDED"], "description": "Compliance status managed by admins." },
+        "suspiciousReason": { "type": "string", "description": "Optional reason when flagged or suspended." },
+        "lastAdWatchedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last completed rewarded ad." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp()) of account creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp()) of last update." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "referralCode",
+        "coinBalance",
+        "totalEarnedCoins",
+        "totalWithdrawnCoins",
+        "adsWatchedToday",
+        "totalAdsWatched",
+        "dailyDateKey",
+        "referralCount",
+        "referralEarnedCoins",
+        "accountStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized administrator registry document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "createdAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global reward, ad configuration, withdrawal rule, and compliance settings managed by admins.",
+      "type": "object",
+      "properties": {
+        "adsEnabled": { "type": "boolean" },
+        "coinsPerAd": { "type": "integer" },
+        "dailyAdLimit": { "type": "integer" },
+        "adDurationSeconds": { "type": "integer" },
+        "adProviderName": { "type": "string" },
+        "adDisclosureText": { "type": "string" },
+        "coinsPerRupee": { "type": "integer" },
+        "referralRewardCoins": { "type": "integer" },
+        "minWithdrawalRupees": { "type": "number" },
+        "withdrawalFeePercent": { "type": "number" },
+        "maintenanceMode": { "type": "boolean" },
+        "supportEmail": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "adsEnabled",
+        "coinsPerAd",
+        "dailyAdLimit",
+        "adDurationSeconds",
+        "adProviderName",
+        "adDisclosureText",
+        "coinsPerRupee",
+        "referralRewardCoins",
+        "minWithdrawalRupees",
+        "withdrawalFeePercent",
+        "maintenanceMode",
+        "supportEmail",
+        "updatedAt"
+      ]
+    },
+    "ReferralCodeLookup": {
+      "title": "ReferralCodeLookup",
+      "description": "PII-free lookup document keyed by referral code so users can validate a friend's invite code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "ownerUserId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "ownerUserId", "ownerName", "createdAt"]
+    },
+    "AdCompletion": {
+      "title": "AdCompletion",
+      "description": "Immutable unique ad session verification record preventing duplicate coin credits.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "providerName": { "type": "string" },
+        "adUnitId": { "type": "string" },
+        "coinsAwarded": { "type": "integer" },
+        "rupeeValue": { "type": "number" },
+        "durationSeconds": { "type": "integer" },
+        "verificationToken": { "type": "string" },
+        "status": { "type": "string", "enum": ["VERIFIED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "providerName",
+        "adUnitId",
+        "coinsAwarded",
+        "rupeeValue",
+        "durationSeconds",
+        "verificationToken",
+        "status",
+        "createdAt"
+      ]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "Auditable transaction ledger entry for ad rewards, referrals, withdrawals, fees, and refunds.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["AD_REWARD", "REFERRAL_REWARD", "WITHDRAWAL", "WITHDRAWAL_REFUND", "ADMIN_ADJUSTMENT"] },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "coinsDelta": { "type": "integer" },
+        "rupeeAmount": { "type": "number" },
+        "feeRupees": { "type": "number" },
+        "netRupees": { "type": "number" },
+        "status": { "type": "string", "enum": ["PENDING", "PROCESSING", "COMPLETED", "REJECTED"] },
+        "referenceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "type",
+        "title",
+        "description",
+        "coinsDelta",
+        "rupeeAmount",
+        "feeRupees",
+        "netRupees",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Protected payout request via UPI or Bank Account with fee breakdown and admin review lifecycle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "method": { "type": "string", "enum": ["UPI", "BANK"] },
+        "upiId": { "type": "string" },
+        "accountHolderName": { "type": "string" },
+        "accountNumber": { "type": "string" },
+        "ifscCode": { "type": "string" },
+        "bankName": { "type": "string" },
+        "coinsRedeemed": { "type": "integer" },
+        "grossAmountRupees": { "type": "number" },
+        "feePercent": { "type": "number" },
+        "feeAmountRupees": { "type": "number" },
+        "netPayableRupees": { "type": "number" },
+        "status": { "type": "string", "enum": ["PENDING", "PROCESSING", "COMPLETED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "userName",
+        "userEmail",
+        "method",
+        "coinsRedeemed",
+        "grossAmountRupees",
+        "feePercent",
+        "feeAmountRupees",
+        "netPayableRupees",
+        "status",
+        "transactionId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Single-use referral record keyed by referredUserId to prevent duplicate or fraudulent referrals.",
+      "type": "object",
+      "properties": {
+        "referrerUserId": { "type": "string" },
+        "referrerName": { "type": "string" },
+        "referredUserId": { "type": "string" },
+        "referredUserName": { "type": "string" },
+        "referralCode": { "type": "string" },
+        "rewardCoins": { "type": "integer" },
+        "rewardRupees": { "type": "number" },
+        "status": { "type": "string", "enum": ["PENDING", "VERIFIED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referrerUserId",
+        "referrerName",
+        "referredUserId",
+        "referredUserName",
+        "referralCode",
+        "rewardCoins",
+        "rewardRupees",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Personal user notifications for earnings, referrals, and withdrawals.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string", "enum": ["EARNING", "REFERRAL", "WITHDRAWAL", "ANNOUNCEMENT"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "category", "read", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "System-wide important announcements published by admins.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "priority": { "type": "string", "enum": ["NORMAL", "HIGH"] },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "priority", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "User support inquiry submitted via Contact Us / Help & Support.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userEmail", "subject", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles, coin balances, daily progress, and compliance flags isolated per user."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "Personal notifications subcollection owned by the user."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Trusted administrator membership registry."
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Global app configuration document (global) readable by signed-in users and writable only by admins."
+    },
+    "/referral_codes/{code}": {
+      "schema": { "$ref": "#/entities/ReferralCodeLookup" },
+      "description": "PII-free lookup mapping referral codes to referrer UIDs."
+    },
+    "/ad_completions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AdCompletion" },
+      "description": "Immutable unique ad completion records preventing duplicate coin credits."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/LedgerTransaction" },
+      "description": "Auditable transaction ledger for ad rewards, referrals, withdrawals, and refunds."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Protected withdrawal requests and payout details readable only by owner or admin."
+    },
+    "/referrals/{referredUserId}": {
+      "schema": { "$ref": "#/entities/ReferralRecord" },
+      "description": "Single-use referral records keyed by referredUserId to block duplicates."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Platform-wide announcements published by administrators."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "User help & support inquiries."
+    }
+  }
+}
